@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Pipeline Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            background: #e3f2fd;
+            padding: 15px 25px;
+            font-weight: bold;
+            border-bottom: 2px solid #bbdefb;
+        }
+        
+        .question-container {
+            padding: 30px;
+            min-height: 400px;
+        }
+        
+        .question-number {
+            font-size: 1.2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            color: #2c3e50;
+        }
+        
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            padding: 18px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #64b5f6;
+            transform: translateY(-2px);
+        }
+        
+        .option input {
+            margin-right: 15px;
+            transform: scale(1.3);
+        }
+        
+        .option.correct {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        
+        .option.incorrect {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+            font-weight: bold;
+        }
+        
+        .explanation {
+            background: #fff8e1;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 30px;
+            background: #f5f5f5;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        #prev-btn {
+            background: #90a4ae;
+            color: white;
+        }
+        
+        #prev-btn:hover:not(:disabled) {
+            background: #78909c;
+            transform: translateY(-2px);
+        }
+        
+        #next-btn {
+            background: linear-gradient(to right, #2196f3, #21cbf3);
+            color: white;
+        }
+        
+        #next-btn:hover:not(:disabled) {
+            background: linear-gradient(to right, #1976d2, #03a9f4);
+            transform: translateY(-2px);
+        }
+        
+        #submit-btn {
+            background: linear-gradient(to right, #4caf50, #8bc34a);
+            color: white;
+        }
+        
+        #submit-btn:hover:not(:disabled) {
+            background: linear-gradient(to right, #388e3c, #689f38);
+            transform: translateY(-2px);
+        }
+        
+        .progress-container {
+            padding: 0 30px 20px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4caf50, #8bc34a);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .result-container h2 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #2196f3;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .score-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #555;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(to right, #ff9800, #ff5722);
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+        }
+        
+        .restart-btn:hover {
+            background: linear-gradient(to right, #f57c00, #e64a19);
+            transform: translateY(-2px);
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .option {
+                padding: 15px;
+                font-size: 1rem;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Machine Learning Pipeline Quiz</h1>
+            <p class="subtitle">Test your knowledge of ML pipelines, data preprocessing, feature engineering, and model evaluation</p>
+        </header>
+        
+        <div class="quiz-info">
+            <div>Total Questions: <span id="total-questions">75</span></div>
+            <div>Current: <span id="current-question">1</span></div>
+            <div>Score: <span id="score">0</span></div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+            <div class="progress-text">Progress: <span id="progress-text">0%</span></div>
+        </div>
+        
+        <div class="question-container" id="quiz-container">
+            <!-- Questions will be inserted here by JavaScript -->
+        </div>
+        
+        <div class="navigation">
+            <button id="prev-btn" disabled>Previous</button>
+            <button id="next-btn">Next Question</button>
+            <button id="submit-btn" style="display: none;">Submit Quiz</button>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <h2>Quiz Completed!</h2>
+            <div class="score" id="final-score">0</div>
+            <p class="score-text">You answered <span id="correct-answers">0</span> out of <span id="total-questions-result">75</span> questions correctly</p>
+            <button class="restart-btn" id="restart-btn">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data
+        const quizData = [
+            {
+                question: "What is the primary purpose of a Machine Learning Pipeline?",
+                options: [
+                    "A) To write code for neural networks only",
+                    "B) To automate and streamline data flow, model building, evaluation, and deployment",
+                    "C) To replace human analysts in decision-making",
+                    "D) To collect data from social media exclusively",
+                    "E) To visualize data using charts and graphs"
+                ],
+                answer: "B) To automate and streamline data flow, model building, evaluation, and deployment"
+            },
+            {
+                question: "Which of the following is NOT a key stage in the ML pipeline?",
+                options: [
+                    "A) Problem Definition",
+                    "B) Data Collection",
+                    "C) Model Deployment",
+                    "D) Software Programming in C++",
+                    "E) Model Evaluation"
+                ],
+                answer: "D) Software Programming in C++"
+            },
+            {
+                question: "Structured data is best described as:",
+                options: [
+                    "A) Audio recordings and images",
+                    "B) Free-form text from social media posts",
+                    "C) Tabular format with rows and columns, easily searchable",
+                    "D) Unorganized emails without metadata",
+                    "E) Real-time video streams"
+                ],
+                answer: "C) Tabular format with rows and columns, easily searchable"
+            },
+            {
+                question: "Which tool is commonly used for web scraping to extract structured data from websites?",
+                options: [
+                    "A) Postman",
+                    "B) Apache NiFi",
+                    "C) BeautifulSoup",
+                    "D) Talend",
+                    "E) Airbyte"
+                ],
+                answer: "C) BeautifulSoup"
+            },
+            {
+                question: "Which of the following is an example of an ETL tool?",
+                options: [
+                    "A) Scrapy",
+                    "B) Python Requests",
+                    "C) Apache NiFi",
+                    "D) Jupyter Notebook",
+                    "E) Matplotlib"
+                ],
+                answer: "C) Apache NiFi"
+            },
+            {
+                question: "Missing values in a dataset can be handled by all EXCEPT:",
+                options: [
+                    "A) Filling with the mean of the column",
+                    "B) Dropping the entire row if too many values are missing",
+                    "C) Replacing with zero or \"unknown\"",
+                    "D) Ignoring them during model training without any preprocessing",
+                    "E) Using median imputation"
+                ],
+                answer: "D) Ignoring them during model training without any preprocessing"
+            },
+            {
+                question: "Why must categorical data be converted into numerical form before feeding into most ML models?",
+                options: [
+                    "A) Because machines can only process images",
+                    "B) Because ML algorithms operate on mathematical representations (numbers)",
+                    "C) Because categorical data slows down internet speed",
+                    "D) Because labels like \"Yes\" are illegal in programming",
+                    "E) Because it reduces file size"
+                ],
+                answer: "B) Because ML algorithms operate on mathematical representations (numbers)"
+            },
+            {
+                question: "Label Encoding is appropriate when:",
+                options: [
+                    "A) The categorical variable has no ordinal relationship (e.g., colors)",
+                    "B) The categories have a natural order (e.g., Low, Medium, High)",
+                    "C) You want to create binary columns for each category",
+                    "D) You are performing dimensionality reduction",
+                    "E) You are working with time-series data"
+                ],
+                answer: "B) The categories have a natural order (e.g., Low, Medium, High)"
+            },
+            {
+                question: "One-Hot Encoding creates:",
+                options: [
+                    "A) A single numerical column representing the category",
+                    "B) Multiple binary columns, one for each category",
+                    "C) A target-encoded average per category",
+                    "D) A scaled version of the feature",
+                    "E) A principal component"
+                ],
+                answer: "B) Multiple binary columns, one for each category"
+            },
+            {
+                question: "Target Encoding replaces categorical values with:",
+                options: [
+                    "A) Their frequency in the dataset",
+                    "B) The mean of the target variable for that category",
+                    "C) Random numbers between 0 and 1",
+                    "D) Z-scores",
+                    "E) The mode of the feature"
+                ],
+                answer: "B) The mean of the target variable for that category"
+            },
+            {
+                question: "Why is scaling important in ML?",
+                options: [
+                    "A) To make data look prettier in visualizations",
+                    "B) To ensure features with larger magnitudes don't dominate the learning process",
+                    "C) To reduce the number of features",
+                    "D) To convert text into numbers",
+                    "E) To increase the size of the dataset"
+                ],
+                answer: "B) To ensure features with larger magnitudes don't dominate the learning process"
+            },
+            {
+                question: "Min-Max Scaling transforms data to range between:",
+                options: [
+                    "A) -1 and 1",
+                    "B) 0 and 1",
+                    "C) -∞ and +∞",
+                    "D) 0 and 100",
+                    "E) Mean and Standard Deviation"
+                ],
+                answer: "B) 0 and 1"
+            },
+            {
+                question: "Standardization (Z-score) transforms data so that it has:",
+                options: [
+                    "A) Mean = 0 and Variance = 1",
+                    "B) Mean = 1 and Variance = 0",
+                    "C) Range = 0 to 1",
+                    "D) Maximum = 100",
+                    "E) Median = 0"
+                ],
+                answer: "A) Mean = 0 and Variance = 1"
+            },
+            {
+                question: "Which of the following is NOT a type of data quality issue?",
+                options: [
+                    "A) Incomplete data",
+                    "B) Noisy data",
+                    "C) Consistent data",
+                    "D) Inconsistent data",
+                    "E) Duplicate records"
+                ],
+                answer: "C) Consistent data"
+            },
+            {
+                question: "\"Age=42, Birthday=03/07/2010\" is an example of:",
+                options: [
+                    "A) Noisy data",
+                    "B) Incomplete data",
+                    "C) Inconsistent data",
+                    "D) Missing data",
+                    "E) Target-encoded data"
+                ],
+                answer: "C) Inconsistent data"
+            },
+            {
+                question: "Feature engineering primarily occurs:",
+                options: [
+                    "A) After model deployment",
+                    "B) Before data collection",
+                    "C) After data preprocessing and before model training",
+                    "D) During model evaluation",
+                    "E) Only in deep learning"
+                ],
+                answer: "C) After data preprocessing and before model training"
+            },
+            {
+                question: "What is the role of features in a machine learning model?",
+                options: [
+                    "A) They are the outcomes we want to predict",
+                    "B) They are the input variables used to make predictions",
+                    "C) They are hyperparameters set by the user",
+                    "D) They are the loss functions used in training",
+                    "E) They are the evaluation metrics"
+                ],
+                answer: "B) They are the input variables used to make predictions"
+            },
+            {
+                question: "Which of the following best describes feature selection?",
+                options: [
+                    "A) Creating new features from existing ones",
+                    "B) Transforming features using PCA",
+                    "C) Choosing the most relevant features from the dataset",
+                    "D) Scaling all features to unit variance",
+                    "E) Encoding categorical variables"
+                ],
+                answer: "C) Choosing the most relevant features from the dataset"
+            },
+            {
+                question: "Variance Threshold removes features that:",
+                options: [
+                    "A) Have high correlation with the target",
+                    "B) Are highly correlated with each other",
+                    "C) Have low or near-zero variance across samples",
+                    "D) Are categorical",
+                    "E) Have missing values"
+                ],
+                answer: "C) Have low or near-zero variance across samples"
+            },
+            {
+                question: "A feature where all values are 8 (e.g., all students slept 8 hours) would be removed by:",
+                options: [
+                    "A) Target Encoding",
+                    "B) Label Encoding",
+                    "C) Variance Threshold",
+                    "D) One-Hot Encoding",
+                    "E) Min-Max Scaling"
+                ],
+                answer: "C) Variance Threshold"
+            },
+            {
+                question: "Mutual Information measures:",
+                options: [
+                    "A) The linear correlation between two variables",
+                    "B) The amount of information shared between a feature and the target",
+                    "C) The standard deviation of a feature",
+                    "D) The mean absolute error of a model",
+                    "E) The number of missing values"
+                ],
+                answer: "B) The amount of information shared between a feature and the target"
+            },
+            {
+                question: "Unlike Pearson correlation, Mutual Information can capture:",
+                options: [
+                    "A) Only linear relationships",
+                    "B) Only categorical dependencies",
+                    "C) Both linear and non-linear dependencies",
+                    "D) Only high-variance features",
+                    "E) Only normalized data"
+                ],
+                answer: "C) Both linear and non-linear dependencies"
+            },
+            {
+                question: "SelectKBest selects features based on:",
+                options: [
+                    "A) Random sampling",
+                    "B) The top K highest scores from a statistical test (e.g., chi-square, mutual info)",
+                    "C) The lowest variance",
+                    "D) The number of missing values",
+                    "E) The alphabetical order of feature names"
+                ],
+                answer: "B) The top K highest scores from a statistical test (e.g., chi-square, mutual info)"
+            },
+            {
+                question: "Which method uses a machine learning model (like Random Forest) to rank feature importance?",
+                options: [
+                    "A) Filter Method",
+                    "B) Wrapper Method",
+                    "C) Embedded Method",
+                    "D) Dimensionality Reduction",
+                    "E) Target Encoding"
+                ],
+                answer: "C) Embedded Method"
+            },
+            {
+                question: "Feature selection methods are categorized into three types. Which of these is NOT one of them?",
+                options: [
+                    "A) Filter Methods",
+                    "B) Wrapper Methods",
+                    "C) Embedded Methods",
+                    "D) Deep Learning Methods",
+                    "E) All of the above are valid categories"
+                ],
+                answer: "D) Deep Learning Methods"
+            },
+            {
+                question: "Filter methods select features:",
+                options: [
+                    "A) Based on model performance using cross-validation",
+                    "B) By iteratively adding/removing features",
+                    "C) Using intrinsic properties of data, independent of any ML algorithm",
+                    "D) Only after deploying the model",
+                    "E) By manually labeling each feature"
+                ],
+                answer: "C) Using intrinsic properties of data, independent of any ML algorithm"
+            },
+            {
+                question: "Wrapper methods are computationally expensive because they:",
+                options: [
+                    "A) Use only statistical tests",
+                    "B) Require retraining the model multiple times for different feature subsets",
+                    "C) Ignore the target variable",
+                    "D) Work only on text data",
+                    "E) Reduce dimensions using PCA"
+                ],
+                answer: "B) Require retraining the model multiple times for different feature subsets"
+            },
+            {
+                question: "Embedded methods integrate feature selection:",
+                options: [
+                    "A) Into the model training process itself",
+                    "B) After model deployment",
+                    "C) During data visualization",
+                    "D) By deleting all features automatically",
+                    "E) Only in clustering algorithms"
+                ],
+                answer: "A) Into the model training process itself"
+            },
+            {
+                question: "Which of the following is an example of an embedded method?",
+                options: [
+                    "A) Variance Threshold",
+                    "B) Mutual Information + SelectKBest",
+                    "C) Lasso Regression",
+                    "D) K-Fold Cross Validation",
+                    "E) One-Hot Encoding"
+                ],
+                answer: "C) Lasso Regression"
+            },
+            {
+                question: "Dimensionality reduction differs from feature selection in that it:",
+                options: [
+                    "A) Removes features entirely",
+                    "B) Creates new features by combining existing ones",
+                    "C) Only works with categorical data",
+                    "D) Uses label encoding",
+                    "E) Increases the number of features"
+                ],
+                answer: "B) Creates new features by combining existing ones"
+            },
+            {
+                question: "Principal Component Analysis (PCA) is an example of:",
+                options: [
+                    "A) Feature Selection",
+                    "B) Feature Engineering",
+                    "C) Dimensionality Reduction",
+                    "D) Target Encoding",
+                    "E) Data Cleaning"
+                ],
+                answer: "C) Dimensionality Reduction"
+            },
+            {
+                question: "Which problem type requires predicting a continuous value?",
+                options: [
+                    "A) Classification",
+                    "B) Clustering",
+                    "C) Regression",
+                    "D) Association Rule Mining",
+                    "E) Reinforcement Learning"
+                ],
+                answer: "C) Regression"
+            },
+            {
+                question: "When selecting a model, which factor should NOT influence your choice?",
+                options: [
+                    "A) Problem type (classification/regression)",
+                    "B) Amount of available data",
+                    "C) Need for model interpretability",
+                    "D) Color of the programming language interface",
+                    "E) Preference for accuracy vs. speed"
+                ],
+                answer: "D) Color of the programming language interface"
+            },
+            {
+                question: "A machine learning model learns its parameters:",
+                options: [
+                    "A) From user-defined hyperparameters",
+                    "B) From the training data during the training phase",
+                    "C) From the test set",
+                    "D) From the deployment server",
+                    "E) From feature names"
+                ],
+                answer: "B) From the training data during the training phase"
+            },
+            {
+                question: "Which of the following is a hyperparameter?",
+                options: [
+                    "A) Weight of a neuron in a neural network",
+                    "B) Coefficient in linear regression",
+                    "C) Number of trees in a Random Forest",
+                    "D) Predicted output value",
+                    "E) Accuracy score on test data"
+                ],
+                answer: "C) Number of trees in a Random Forest"
+            },
+            {
+                question: "Hyperparameters are:",
+                options: [
+                    "A) Learned by the model from data",
+                    "B) Set by the data scientist before training",
+                    "C) Automatically optimized by the algorithm without user input",
+                    "D) The same as model weights",
+                    "E) Calculated after model evaluation"
+                ],
+                answer: "B) Set by the data scientist before training"
+            },
+            {
+                question: "Why tune hyperparameters?",
+                options: [
+                    "A) To change the programming language",
+                    "B) To improve model performance and avoid overfitting/underfitting",
+                    "C) To reduce the number of datasets",
+                    "D) To make the model run slower",
+                    "E) To delete irrelevant features"
+                ],
+                answer: "B) To improve model performance and avoid overfitting/underfitting"
+            },
+            {
+                question: "Which of the following is NOT a common hyperparameter?",
+                options: [
+                    "A) Learning rate",
+                    "B) Number of epochs",
+                    "C) Number of hidden layers",
+                    "D) Training accuracy",
+                    "E) Max depth of a decision tree"
+                ],
+                answer: "D) Training accuracy"
+            },
+            {
+                question: "What is the main reason for splitting data into training and test sets?",
+                options: [
+                    "A) To save memory",
+                    "B) To train the model on some data and evaluate its generalization on unseen data",
+                    "C) To increase the size of the dataset",
+                    "D) To apply one-hot encoding",
+                    "E) To reduce computational cost"
+                ],
+                answer: "B) To train the model on some data and evaluate its generalization on unseen data"
+            },
+            {
+                question: "Cross-validation helps address which issue?",
+                options: [
+                    "A) Too much data",
+                    "B) Poor internet connectivity",
+                    "C) Over-reliance on a single train/test split",
+                    "D) Lack of categorical variables",
+                    "E) Slow data collection"
+                ],
+                answer: "C) Over-reliance on a single train/test split"
+            },
+            {
+                question: "In K-Fold Cross-Validation, K represents:",
+                options: [
+                    "A) The number of features",
+                    "B) The number of classes in classification",
+                    "C) The number of times the data is split and tested",
+                    "D) The number of hyperparameters",
+                    "E) The number of models trained"
+                ],
+                answer: "C) The number of times the data is split and tested"
+            },
+            {
+                question: "In 5-fold cross-validation, how many times is the model trained?",
+                options: [
+                    "A) Once",
+                    "B) 5 times",
+                    "C) 10 times",
+                    "D) 20 times",
+                    "E) Never"
+                ],
+                answer: "B) 5 times"
+            },
+            {
+                question: "Stratified K-Fold is preferred over regular K-Fold when:",
+                options: [
+                    "A) The dataset is very large",
+                    "B) The target variable is imbalanced",
+                    "C) All features are numerical",
+                    "D) There are no missing values",
+                    "E) You are doing regression"
+                ],
+                answer: "B) The target variable is imbalanced"
+            },
+            {
+                question: "Leave-One-Out (LOO) Cross-Validation means:",
+                options: [
+                    "A) Leaving out one sample at a time as the test set",
+                    "B) Leaving out one feature",
+                    "C) Leaving out one fold of data",
+                    "D) Using only one epoch",
+                    "E) Removing outliers"
+                ],
+                answer: "A) Leaving out one sample at a time as the test set"
+            },
+            {
+                question: "What is the main goal of model evaluation?",
+                options: [
+                    "A) To check if the model runs on a smartphone",
+                    "B) To determine how well the model performs on unseen data",
+                    "C) To count the number of lines of code",
+                    "D) To visualize the training loss",
+                    "E) To increase the dataset size"
+                ],
+                answer: "B) To determine how well the model performs on unseen data"
+            },
+            {
+                question: "A model that performs well on training data but poorly on test data is likely:",
+                options: [
+                    "A) Underfitting",
+                    "B) Overfitting",
+                    "C) Well-generalized",
+                    "D) Using too few features",
+                    "E) Not trained enough"
+                ],
+                answer: "B) Overfitting"
+            },
+            {
+                question: "Signs of overfitting include:",
+                options: [
+                    "A) High training accuracy and low test accuracy",
+                    "B) Low training and low test accuracy",
+                    "C) Equal training and test accuracy",
+                    "D) High computational cost during deployment",
+                    "E) Missing values in the test set"
+                ],
+                answer: "A) High training accuracy and low test accuracy"
+            },
+            {
+                question: "Underfitting occurs when the model:",
+                options: [
+                    "A) Learns noise from training data",
+                    "B) Is too complex",
+                    "C) Fails to learn patterns even from training data",
+                    "D) Has too many features",
+                    "E) Uses PCA"
+                ],
+                answer: "C) Fails to learn patterns even from training data"
+            },
+            {
+                question: "Which is a sign of underfitting?",
+                options: [
+                    "A) High training accuracy",
+                    "B) High test accuracy",
+                    "C) Low training and low test accuracy",
+                    "D) Perfect prediction on training data",
+                    "E) Zero variance in features"
+                ],
+                answer: "C) Low training and low test accuracy"
+            },
+            {
+                question: "To fix underfitting, you can:",
+                options: [
+                    "A) Increase model complexity (e.g., add more layers or features)",
+                    "B) Remove all features",
+                    "C) Use fewer training epochs",
+                    "D) Apply variance threshold",
+                    "E) Decrease the learning rate"
+                ],
+                answer: "A) Increase model complexity (e.g., add more layers or features)"
+            },
+            {
+                question: "To fix overfitting, you can:",
+                options: [
+                    "A) Add more features",
+                    "B) Use a more complex model",
+                    "C) Apply regularization or reduce model complexity",
+                    "D) Increase batch size",
+                    "E) Ignore the test set"
+                ],
+                answer: "C) Apply regularization or reduce model complexity"
+            },
+            {
+                question: "Model deployment refers to:",
+                options: [
+                    "A) Writing the code for the model",
+                    "B) Making the trained model available for real-world use",
+                    "C) Collecting new data",
+                    "D) Evaluating the model on training data",
+                    "E) Deleting old models"
+                ],
+                answer: "B) Making the trained model available for real-world use"
+            },
+            {
+                question: "Which of the following is NOT a component of model deployment?",
+                options: [
+                    "A) API endpoint",
+                    "B) Web application interface",
+                    "C) Model monitoring system",
+                    "D) Data preprocessing pipeline",
+                    "E) Training the model from scratch again"
+                ],
+                answer: "E) Training the model from scratch again"
+            },
+            {
+                question: "Why is post-deployment monitoring necessary?",
+                options: [
+                    "A) To increase the number of developers",
+                    "B) Because model performance can degrade over time due to data drift",
+                    "C) To change the university syllabus",
+                    "D) To delete unused models",
+                    "E) To print reports every day"
+                ],
+                answer: "B) Because model performance can degrade over time due to data drift"
+            },
+            {
+                question: "Retraining a model after deployment is typically triggered by:",
+                options: [
+                    "A) A change in the color scheme of the UI",
+                    "B) Significant drop in model accuracy or changes in input data distribution",
+                    "C) The model being too fast",
+                    "D) User complaints about font size",
+                    "E) Adding new programming languages"
+                ],
+                answer: "B) Significant drop in model accuracy or changes in input data distribution"
+            },
+            {
+                question: "Which step comes FIRST in the ML pipeline?",
+                options: [
+                    "A) Data Preprocessing",
+                    "B) Model Training",
+                    "C) Problem Definition",
+                    "D) Feature Engineering",
+                    "E) Model Deployment"
+                ],
+                answer: "C) Problem Definition"
+            },
+            {
+                question: "Which step comes LAST in the ML pipeline?",
+                options: [
+                    "A) Data Collection",
+                    "B) Model Evaluation",
+                    "C) Feature Selection",
+                    "D) Deployment and Monitoring",
+                    "E) Cross-Validation"
+                ],
+                answer: "D) Deployment and Monitoring"
+            },
+            {
+                question: "What is the correct sequence?",
+                options: [
+                    "A) Problem Definition → Model Training → Data Collection → Deployment",
+                    "B) Data Collection → Problem Definition → Feature Engineering → Model Training",
+                    "C) Problem Definition → Data Collection → Data Preprocessing → Feature Engineering → Model Training → Evaluation → Deployment",
+                    "D) Deployment → Evaluation → Training → Preprocessing",
+                    "E) Feature Engineering → Problem Definition → Model Training"
+                ],
+                answer: "C) Problem Definition → Data Collection → Data Preprocessing → Feature Engineering → Model Training → Evaluation → Deployment"
+            },
+            {
+                question: "Which technique is most suitable for selecting top 5 features based on mutual information?",
+                options: [
+                    "A) Variance Threshold",
+                    "B) One-Hot Encoding",
+                    "C) SelectKBest with mutual_info_classif",
+                    "D) PCA",
+                    "E) Target Encoding"
+                ],
+                answer: "C) SelectKBest with mutual_info_classif"
+            },
+            {
+                question: "Which method is fastest but least accurate for feature selection?",
+                options: [
+                    "A) Wrapper Method",
+                    "B) Embedded Method",
+                    "C) Filter Method",
+                    "D) Dimensionality Reduction",
+                    "E) Hyperparameter Tuning"
+                ],
+                answer: "C) Filter Method"
+            },
+            {
+                question: "Which method is most accurate but slowest for feature selection?",
+                options: [
+                    "A) Filter Method",
+                    "B) Embedded Method",
+                    "C) Wrapper Method",
+                    "D) PCA",
+                    "E) Label Encoding"
+                ],
+                answer: "C) Wrapper Method"
+            },
+            {
+                question: "In Random Forest-based feature selection, what attribute is accessed to get feature importance?",
+                options: [
+                    "A) .score()",
+                    "B) .importances_",
+                    "C) .feature_importances_",
+                    "D) .coefficients_",
+                    "E) .variance_"
+                ],
+                answer: "C) .feature_importances_"
+            },
+            {
+                question: "Which statement about PCA is TRUE?",
+                options: [
+                    "A) It selects original features",
+                    "B) It creates new features that are linear combinations of original features",
+                    "C) It increases the number of features",
+                    "D) It is a filter method for feature selection",
+                    "E) It only works with categorical data"
+                ],
+                answer: "B) It creates new features that are linear combinations of original features"
+            },
+            {
+                question: "What does \"target variable\" refer to?",
+                options: [
+                    "A) The input features",
+                    "B) The output we want to predict",
+                    "C) The hyperparameters",
+                    "D) The evaluation metric",
+                    "E) The data source"
+                ],
+                answer: "B) The output we want to predict"
+            },
+            {
+                question: "Which of the following is NOT a data acquisition tool?",
+                options: [
+                    "A) BeautifulSoup",
+                    "B) Scrapy",
+                    "C) Postman",
+                    "D) Matplotlib",
+                    "E) Airbyte"
+                ],
+                answer: "D) Matplotlib"
+            },
+            {
+                question: "Target Encoding is especially useful when:",
+                options: [
+                    "A) The categorical variable has too many unique values (high cardinality)",
+                    "B) All features are numerical",
+                    "C) You are doing regression with no categorical variables",
+                    "D) The dataset is small",
+                    "E) You want to remove features"
+                ],
+                answer: "A) The categorical variable has too many unique values (high cardinality)"
+            },
+            {
+                question: "Why might you prefer Standardization over Min-Max Scaling?",
+                options: [
+                    "A) Min-Max Scaling is faster",
+                    "B) Standardization is less affected by outliers",
+                    "C) Min-Max Scaling always gives better results",
+                    "D) Standardization only works with text",
+                    "E) Min-Max Scaling doesn't require scaling"
+                ],
+                answer: "B) Standardization is less affected by outliers"
+            },
+            {
+                question: "What is the danger of using a single train-test split without cross-validation?",
+                options: [
+                    "A) It's too slow",
+                    "B) Results may be biased due to lucky/unlucky data partitioning",
+                    "C) It cannot handle missing values",
+                    "D) It requires more RAM",
+                    "E) It only works with neural networks"
+                ],
+                answer: "B) Results may be biased due to lucky/unlucky data partitioning"
+            },
+            {
+                question: "Which of the following is true about the ML pipeline?",
+                options: [
+                    "A) It ends once the model is trained",
+                    "B) It is optional for small datasets",
+                    "C) It ensures reproducibility and automation",
+                    "D) It skips data preprocessing",
+                    "E) It only applies to supervised learning"
+                ],
+                answer: "C) It ensures reproducibility and automation"
+            },
+            {
+                question: "Which of the following is an example of unstructured data?",
+                options: [
+                    "A) CSV file with student grades",
+                    "B) SQL database table",
+                    "C) Image of a handwritten digit",
+                    "D) Excel spreadsheet",
+                    "E) JSON configuration file"
+                ],
+                answer: "C) Image of a handwritten digit"
+            },
+            {
+                question: "Which method assumes a linear relationship between feature and target?",
+                options: [
+                    "A) Mutual Information",
+                    "B) Variance Threshold",
+                    "C) Pearson Correlation",
+                    "D) SelectKBest with chi-square",
+                    "E) Random Forest Importance"
+                ],
+                answer: "C) Pearson Correlation"
+            },
+            {
+                question: "Which of the following is a benefit of automated pipelines?",
+                options: [
+                    "A) Manual intervention required for every step",
+                    "B) Slower development cycles",
+                    "C) Reduced human error and increased scalability",
+                    "D) Increased dependency on one programmer",
+                    "E) Higher cost of hardware"
+                ],
+                answer: "C) Reduced human error and increased scalability"
+            },
+            {
+                question: "In the context of ML, \"generalization\" means:",
+                options: [
+                    "A) Using the same model for all problems",
+                    "B) The model's ability to perform well on unseen data",
+                    "C) Converting data into French",
+                    "D) Increasing the number of training samples",
+                    "E) Deploying the model on mobile devices"
+                ],
+                answer: "B) The model's ability to perform well on unseen data"
+            },
+            {
+                question: "Which of the following is NOT a valid reason to perform feature engineering?",
+                options: [
+                    "A) To improve model accuracy",
+                    "B) To make data easier for the model to understand",
+                    "C) To remove redundant information",
+                    "D) To increase the number of features regardless of relevance",
+                    "E) To uncover hidden patterns in data"
+                ],
+                answer: "D) To increase the number of features regardless of relevance"
+            },
+            {
+                question: "What is the final goal of the entire ML pipeline?",
+                options: [
+                    "A) To publish research papers",
+                    "B) To build the most complex model possible",
+                    "C) To deliver accurate, reliable, and actionable predictions in real-world applications",
+                    "D) To use the latest AI buzzwords",
+                    "E) To train models faster than competitors"
+                ],
+                answer: "C) To deliver accurate, reliable, and actionable predictions in real-world applications"
+            }
+        ];
+
+        // DOM elements
+        const quizContainer = document.getElementById('quiz-container');
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+        const submitButton = document.getElementById('submit-btn');
+        const currentQuestionElement = document.getElementById('current-question');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const scoreElement = document.getElementById('score');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const resultContainer = document.getElementById('result-container');
+        const finalScoreElement = document.getElementById('final-score');
+        const correctAnswersElement = document.getElementById('correct-answers');
+        const totalQuestionsResultElement = document.getElementById('total-questions-result');
+        const restartButton = document.getElementById('restart-btn');
+
+        // Quiz state
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = Array(quizData.length).fill(null);
+        let answeredQuestions = Array(quizData.length).fill(false);
+
+        // Initialize quiz
+        function initQuiz() {
+            totalQuestionsElement.textContent = quizData.length;
+            totalQuestionsResultElement.textContent = quizData.length;
+            showQuestion(currentQuestion);
+            updateNavigation();
+            updateProgress();
+        }
+
+        // Show current question
+        function showQuestion(index) {
+            const question = quizData[index];
+            currentQuestionElement.textContent = index + 1;
+            
+            let optionsHTML = '';
+            question.options.forEach((option, i) => {
+                const isSelected = userAnswers[index] === option;
+                const isCorrect = option === question.answer;
+                let optionClass = 'option';
+                
+                if (answeredQuestions[index]) {
+                    if (isCorrect) {
+                        optionClass += ' correct';
+                    } else if (isSelected && !isCorrect) {
+                        optionClass += ' incorrect';
+                    }
+                }
+                
+                optionsHTML += `
+                    <div class="${optionClass}" data-option="${option}">
+                        <input type="radio" name="answer" id="option${i}" ${isSelected ? 'checked' : ''}>
+                        <label for="option${i}">${option}</label>
+                    </div>
+                `;
+            });
+            
+            quizContainer.innerHTML = `
+                <div class="question-number">Question ${index + 1} of ${quizData.length}</div>
+                <div class="question-text">${question.question}</div>
+                <div class="options">${optionsHTML}</div>
+                <div class="explanation" id="explanation-${index}">
+                    <strong>Explanation:</strong> ${question.answer}
+                </div>
+            `;
+            
+            // Add event listeners to options
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', handleAnswerSelection);
+            });
+            
+            // Show explanation if question was answered
+            if (answeredQuestions[index]) {
+                document.getElementById(`explanation-${index}`).classList.add('show');
+            }
+        }
+
+        // Handle answer selection
+        function handleAnswerSelection(e) {
+            const optionElement = e.currentTarget;
+            const selectedOption = optionElement.getAttribute('data-option');
+            const questionIndex = currentQuestion;
+            const question = quizData[questionIndex];
+            
+            // If question already answered, do nothing
+            if (answeredQuestions[questionIndex]) return;
+            
+            // Mark question as answered
+            answeredQuestions[questionIndex] = true;
+            userAnswers[questionIndex] = selectedOption;
+            
+            // Check if answer is correct
+            const isCorrect = selectedOption === question.answer;
+            
+            // Update score
+            if (isCorrect) {
+                score++;
+                scoreElement.textContent = score;
+            }
+            
+            // Update UI to show correct/incorrect
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+                const optionText = opt.getAttribute('data-option');
+                if (optionText === question.answer) {
+                    opt.classList.add('correct');
+                } else if (optionText === selectedOption && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            // Show explanation
+            document.getElementById(`explanation-${questionIndex}`).classList.add('show');
+            
+            // Move to next question after delay
+            setTimeout(() => {
+                if (currentQuestion < quizData.length - 1) {
+                    currentQuestion++;
+                    showQuestion(currentQuestion);
+                    updateNavigation();
+                    updateProgress();
+                } else {
+                    // Last question - show submit button
+                    nextButton.style.display = 'none';
+                    submitButton.style.display = 'block';
+                }
+            }, 1500);
+        }
+
+        // Update navigation buttons
+        function updateNavigation() {
+            prevButton.disabled = currentQuestion === 0;
+            nextButton.disabled = currentQuestion === quizData.length - 1;
+            
+            // Show submit button on last question
+            if (currentQuestion === quizData.length - 1) {
+                nextButton.style.display = 'none';
+                submitButton.style.display = 'block';
+            } else {
+                nextButton.style.display = 'block';
+                submitButton.style.display = 'none';
+            }
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const answeredCount = answeredQuestions.filter(Boolean).length;
+            const progressPercent = (answeredCount / quizData.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            progressText.textContent = `${Math.round(progressPercent)}%`;
+        }
+
+        // Show results
+        function showResults() {
+            document.querySelector('.quiz-info').style.display = 'none';
+            document.querySelector('.progress-container').style.display = 'none';
+            document.querySelector('.question-container').style.display = 'none';
+            document.querySelector('.navigation').style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            finalScoreElement.textContent = score;
+            correctAnswersElement.textContent = score;
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = Array(quizData.length).fill(null);
+            answeredQuestions = Array(quizData.length).fill(false);
+            
+            document.querySelector('.quiz-info').style.display = 'flex';
+            document.querySelector('.progress-container').style.display = 'block';
+            document.querySelector('.question-container').style.display = 'block';
+            document.querySelector('.navigation').style.display = 'flex';
+            resultContainer.style.display = 'none';
+            
+            scoreElement.textContent = score;
+            showQuestion(currentQuestion);
+            updateNavigation();
+            updateProgress();
+        }
+
+        // Event listeners
+        prevButton.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                updateNavigation();
+                updateProgress();
+            }
+        });
+
+        nextButton.addEventListener('click', () => {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+                updateNavigation();
+                updateProgress();
+            }
+        });
+
+        submitButton.addEventListener('click', showResults);
+        restartButton.addEventListener('click', restartQuiz);
+
+        // Initialize the quiz
+        initQuiz();
+    </script>
+</body>
+</html>
